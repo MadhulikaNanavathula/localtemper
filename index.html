@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Monitoring Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <header>
+        <h1>🌡️ Temperature Monitoring Dashboard</h1>
+        <p>Simulated IoT + Network Technology Data</p>
+    </header>
+
+    <section id="statusBar">
+        <div id="cloudStatus">☁️ Connecting to IoT Cloud...</div>
+    </section>
+
+    <main>
+        <div class="card">
+            <h2>Current Temperature</h2>
+            <div id="tempDisplay" class="temperature">-- °C</div>
+            <p id="updateTime">Waiting for data...</p>
+        </div>
+
+        <div class="card chart-card">
+            <h2>Live Temperature Graph</h2>
+            <canvas id="tempChart" width="350" height="250"></canvas>
+        </div>
+
+        <div class="card">
+            <h2>Data Log</h2>
+            <ul id="logList"></ul>
+        </div>
+    </main>
+
+    <footer>
+        <p>Project: Applications of Network Technologies | Designed by [Your Name]</p>
+    </footer>
+
+    <script>
+        // --- Simulated IoT Cloud Connection ---
+        const cloudStatus = document.getElementById("cloudStatus");
+        setTimeout(() => {
+            cloudStatus.textContent = "✅ Connected to IoT Cloud";
+            cloudStatus.style.color = "#00ff99";
+        }, 2000);
+
+        // --- Chart.js Setup ---
+        const ctx = document.getElementById('tempChart').getContext('2d');
+        const tempData = {
+            labels: [],
+            datasets: [{
+                label: 'Temperature (°C)',
+                data: [],
+                borderColor: 'rgba(255, 255, 255, 0.8)',
+                backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        };
+
+        const tempChart = new Chart(ctx, {
+            type: 'line',
+            data: tempData,
+            options: {
+                responsive: true,
+                scales: {
+                    x: {
+                        ticks: { color: '#fff' },
+                        grid: { color: 'rgba(255,255,255,0.1)' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#fff' },
+                        grid: { color: 'rgba(255,255,255,0.1)' }
+                    }
+                },
+                plugins: {
+                    legend: { labels: { color: '#fff' } }
+                }
+            }
+        });
+
+        // --- Generate Random Data and Update ---
+        function getRandomTemperature() {
+            return (20 + Math.random() * 15).toFixed(2); // between 20°C and 35°C
+        }
+
+        function updateTemperature() {
+            const temp = getRandomTemperature();
+            const tempDisplay = document.getElementById('tempDisplay');
+            const updateTime = document.getElementById('updateTime');
+            const logList = document.getElementById('logList');
+            const time = new Date().toLocaleTimeString();
+
+            // Update Display
+            tempDisplay.textContent = temp + " °C";
+            updateTime.textContent = "Last updated at: " + time;
+
+            // Update Log
+            const li = document.createElement('li');
+            li.textContent = `${time} → ${temp} °C`;
+            logList.prepend(li);
+
+            // Update Chart
+            if (tempData.labels.length > 10) {
+                tempData.labels.shift();
+                tempData.datasets[0].data.shift();
+            }
+            tempData.labels.push(time);
+            tempData.datasets[0].data.push(temp);
+            tempChart.update();
+        }
+
+        // Initial update
+        updateTemperature();
+        // Update every 5 seconds
+        setInterval(updateTemperature, 5000);
+    </script>
+</body>
+
+</html>
